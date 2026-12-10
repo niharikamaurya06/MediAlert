@@ -6,6 +6,7 @@ export default function BottomNavBar() {
   const navItems = [
     { path: '/', icon: 'dashboard', label: 'Dashboard' },
     { path: '/history', icon: 'history', label: 'History' },
+    { path: '/profile', icon: 'person', label: 'Profile' },
     { path: '/settings', icon: 'settings', label: 'Settings' },
   ]
 

@@ -4,6 +4,7 @@ import Dashboard from './pages/Dashboard';
 import AddReminder from './pages/AddReminder';
 import Taken from './pages/Taken';
 import History from './pages/History';
+import Profile from './pages/Profile';
 import Settings from './pages/Settings';
 import { supabase } from './services/supabaseClient';
 
@@ -90,7 +91,7 @@ function FirmwareTakenListener() {
 
 function App() {
     return (
-        <Router>
+        <Router basename={import.meta.env.BASE_URL}>
             <FirmwareTakenListener />
             <div className="bg-surface text-on-surface min-h-screen relative">
                 <Routes>
@@ -98,6 +99,7 @@ function App() {
                     <Route path="/add-reminder" element={<AddReminder />} />
                     <Route path="/taken" element={<Taken />} />
                     <Route path="/history" element={<History />} />
+                    <Route path="/profile" element={<Profile />} />
                     <Route path="/settings" element={<Settings />} />
                     {/* Aliases mapping for old routes */}
                     <Route path="/add-alarm" element={<AddReminder />} />

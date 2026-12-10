@@ -34,6 +34,7 @@ export default function AddReminder() {
   const [repeat, setRepeat] = useState('Daily')
   const [selectedDays, setSelectedDays] = useState([])
   const [isSaving, setIsSaving] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
   const hasInitializedScroll = useRef(false)
   const hourRef = useRef(null)
   const minuteRef = useRef(null)
@@ -103,10 +104,13 @@ export default function AddReminder() {
   const getWheelTextClass = (isSelected) => (isSelected ? SELECTED_TEXT_CLASS : UNSELECTED_TEXT_CLASS)
 
   const handleSave = async () => {
+    setErrorMessage('')
     if (!medicine.trim()) {
+      setErrorMessage('Please enter a medicine name.')
       return
     }
     if (repeat === 'Custom' && selectedDays.length === 0) {
+      setErrorMessage('Please select at least one day.')
       return
     }
 
@@ -132,6 +136,8 @@ export default function AddReminder() {
         status: 'pending',
       })
       navigate('/')
+    } catch (error) {
+      setErrorMessage(error?.message || 'Failed to save alarm. Check your Supabase configuration.')
     } finally {
       setIsSaving(false)
     }
@@ -307,6 +313,11 @@ export default function AddReminder() {
       </main>
 
       <div className="fixed bottom-0 left-0 w-full bg-slate-100/95 px-4 py-4 backdrop-blur">
+        {errorMessage && (
+          <p className="mx-auto mb-2 max-w-md rounded-xl bg-red-50 px-3 py-2 text-center text-sm font-semibold text-red-600">
+            {errorMessage}
+          </p>
+        )}
         <button
           type="button"
           onClick={handleSave}

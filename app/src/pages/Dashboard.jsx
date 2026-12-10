@@ -6,7 +6,7 @@ import FloatingActionButton from '../components/FloatingActionButton'
 import TimerRing from '../components/TimerRing'
 import ToggleSwitch from '../components/ToggleSwitch'
 import TopAppBar from '../components/TopAppBar'
-import { deleteReminderById, fetchActiveReminders, fetchHistoryLog, markReminderTaken, supabase } from '../services/supabaseClient'
+import { deleteReminderById, fetchActiveReminders, fetchHistoryLog, fetchProfile, markReminderTaken, supabase } from '../services/supabaseClient'
 
 const dayKeys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 const dayLabelToKey = {
@@ -159,6 +159,7 @@ export default function Dashboard() {
   const navigate = useNavigate()
   const [reminders, setReminders] = useState([])
   const [history, setHistory] = useState([])
+  const [profileName, setProfileName] = useState('')
   const [remainingText, setRemainingText] = useState('--:--')
   const [isSaving, setIsSaving] = useState(false)
   const today = localDate()
@@ -218,9 +219,14 @@ export default function Dashboard() {
   }, [history])
 
   const loadData = async () => {
-    const [activeReminders, historyLog] = await Promise.all([fetchActiveReminders(), fetchHistoryLog()])
+    const [activeReminders, historyLog, profileResult] = await Promise.all([
+      fetchActiveReminders(),
+      fetchHistoryLog(),
+      fetchProfile().catch(() => ({ profile: { full_name: '' } })),
+    ])
     setReminders(activeReminders)
     setHistory(historyLog)
+    setProfileName(profileResult?.profile?.full_name || '')
   }
 
   useEffect(() => {
@@ -307,16 +313,22 @@ export default function Dashboard() {
     }
   }
 
+  const profileInitials = useMemo(() => {
+    const parts = profileName.trim().split(/\s+/).filter(Boolean)
+    return parts.slice(0, 2).map((part) => part[0].toUpperCase()).join('')
+  }, [profileName])
+  const firstName = useMemo(() => profileName.trim().split(/\s+/)[0] || '', [profileName])
+
   const remainingMinutes = nextDoseAt ? Math.max(0, diffMinutes(nextDoseAt, new Date())) : 0
   const clampedRemaining = Math.min(1440, remainingMinutes)
   const ringProgress = nextDoseAt ? Math.round(((1440 - clampedRemaining) / 1440) * 100) : 0
   const missed = history.filter((entry) => entry.status === 'missed').length
   return (
     <div className="min-h-screen bg-slate-100 pb-32">
-      <TopAppBar showProfile />
+      <TopAppBar showProfile profileInitials={profileInitials} />
       <main className="mx-auto max-w-md px-4 pb-8 pt-20">
         <div className="mb-6">
-          <p className="text-sm text-slate-500">Welcome back</p>
+          <p className="text-sm text-slate-500">{firstName ? `Welcome back, ${firstName}` : 'Welcome back'}</p>
           <h1 className="text-5xl font-extrabold leading-[1.05] text-slate-900">Your Health at a glance.</h1>
         </div>
 

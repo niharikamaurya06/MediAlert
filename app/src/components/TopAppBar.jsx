@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 
-export default function TopAppBar({ title, showBack = false, showProfile = false, showMore = false }) {
+export default function TopAppBar({ title, showBack = false, showProfile = false, profileInitials = '', showMore = false }) {
   const navigate = useNavigate()
 
   return (
@@ -20,9 +20,14 @@ export default function TopAppBar({ title, showBack = false, showProfile = false
       </div>
 
       {showProfile && (
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-200">
-          <span className="material-symbols-outlined text-blue-900">person</span>
-        </div>
+        <button
+          type="button"
+          onClick={() => navigate('/profile')}
+          aria-label="Open profile"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-200 text-sm font-extrabold text-blue-900 transition-transform active:scale-95 tap-highlight-none"
+        >
+          {profileInitials || <span className="material-symbols-outlined text-blue-900">person</span>}
+        </button>
       )}
 
       {showMore && (
